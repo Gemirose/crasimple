@@ -1,2 +1,3 @@
 # crasimple
-crasimple Intelligence — official website. The music teacher AI by ORBEAT.
+
+crasimple Intelligence — official website. The music knowledge model by ORBEAT.
