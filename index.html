@@ -22,7 +22,7 @@ body{font-family:var(--font);background:var(--paper);color:var(--ink);-webkit-fo
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .wrap{max-width:1320px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 
 /* nav */
 nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink)}
@@ -298,6 +298,8 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
   },{threshold:.08});
   els.forEach(function(el){io.observe(el)});
   setTimeout(function(){els.forEach(function(el){el.classList.add("in")})},2500);
+  document.addEventListener("contextmenu",function(e){if(e.target.tagName==="IMG")e.preventDefault()});
+  document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.preventDefault()});
 })();
 </script>
 </body>
