@@ -28,8 +28,8 @@ img{display:block;max-width:100%;-webkit-touch-callout:none;-webkit-user-select:
 /* nav */
 
 nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(safe-area-inset-top)}
-nav::before{content:"";position:absolute;top:0;left:0;right:0;height:172px;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(250,249,245,.60) 0%,rgba(250,249,245,.48) 26%,rgba(250,249,245,.36) 46%,rgba(250,249,245,.22) 64%,rgba(250,249,245,.10) 80%,rgba(250,249,245,0) 100%);
+.nav-glass{position:fixed;top:0;left:0;right:0;height:172px;z-index:49;pointer-events:none;background-color:rgba(250,249,245,.60);
+  background-image:linear-gradient(to bottom,rgba(250,249,245,.60) 0%,rgba(250,249,245,.48) 26%,rgba(250,249,245,.36) 46%,rgba(250,249,245,.22) 64%,rgba(250,249,245,.10) 80%,rgba(250,249,245,0) 100%);
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%)}
@@ -45,6 +45,14 @@ nav::before{content:"";position:absolute;top:0;left:0;right:0;height:172px;point
 .lang-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background 1.4s cubic-bezier(.4,0,.2,1),color 1.4s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
 .lang-btn{-webkit-tap-highlight-color:transparent}
 .lang-btn.pressed{background:var(--ink);color:var(--paper);transform:scale(.97);transition:background .5s cubic-bezier(.4,0,.2,1),color .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .nav-glass{background-color:rgba(250,249,245,.94)}
+}
+@media(prefers-color-scheme:dark){
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .nav-glass{background-color:rgba(10,10,9,.94)}
+  }
+}
 @media(max-width:720px){.nav-links{display:none}}
 
 /* hero */
@@ -149,7 +157,7 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
   html,body{background-color:#0a0a09}
   :root{--paper:#0a0a09;--paper-2:#161614;--ink:#f5f4ef;--ink-2:#d6d5ce;--muted:#9b9b94;--line:#2d2d2a;--black:#000;--white:#fff}
   .hero-logo,.closing img,.nav-logo img{filter:invert(1)}
-  nav::before{background:linear-gradient(to bottom,rgba(10,10,9,.60) 0%,rgba(10,10,9,.48) 26%,rgba(10,10,9,.36) 46%,rgba(10,10,9,.22) 64%,rgba(10,10,9,.10) 80%,rgba(10,10,9,0) 100%);transform:none;transition:none}
+  .nav-glass{background-color:rgba(10,10,9,.60);background-image:linear-gradient(to bottom,rgba(10,10,9,.60) 0%,rgba(10,10,9,.48) 26%,rgba(10,10,9,.36) 46%,rgba(10,10,9,.22) 64%,rgba(10,10,9,.10) 80%,rgba(10,10,9,0) 100%);transform:none;transition:none}
   .note,.note-label{transition:none}
 }
 </style>
