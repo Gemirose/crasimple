@@ -158,7 +158,7 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
       <a href="#models">模型</a>
       <a href="#name">介绍</a>
     </div>
-    <div class="nav-right"><button class="lang-btn" id="langBtn" type="button" aria-label="Switch to English">英</button><a class="nav-cta" href="#models">敬请期待</a></div>
+    <div class="nav-right"><button class="lang-btn" id="langBtn" type="button" aria-label="Switch to English">EN</button><a class="nav-cta" href="#models">敬请期待</a></div>
   </div>
 </nav>
 
@@ -317,7 +317,7 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
       var n=pair[0],orig=pair[1],key=orig.trim();
       n.nodeValue=(lang==="en")?orig.replace(key,T[key]):orig;
     });
-    btn.textContent=(lang==="en")?"CN":"英";
+    btn.textContent=(lang==="en")?"CN":"EN";
     btn.setAttribute("aria-label",(lang==="en")?"切换到中文":"Switch to English");
     document.documentElement.lang=(lang==="en")?"en":"zh-CN";
   });
