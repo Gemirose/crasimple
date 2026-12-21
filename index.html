@@ -29,11 +29,11 @@ img{display:block;max-width:100%;-webkit-touch-callout:none;-webkit-user-select:
 
 nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(safe-area-inset-top)}
 .nav-glass{position:fixed;top:0;left:0;right:0;height:172px;z-index:48;pointer-events:none;
-  background-image:linear-gradient(to bottom,rgba(250,249,245,.60) 0%,rgba(250,249,245,.48) 26%,rgba(250,249,245,.36) 46%,rgba(250,249,245,.22) 64%,rgba(250,249,245,.10) 80%,rgba(250,249,245,0) 100%);
+  background-image:linear-gradient(to bottom,rgba(255,255,255,.60) 0%,rgba(255,255,255,.48) 26%,rgba(255,255,255,.36) 46%,rgba(255,255,255,.22) 64%,rgba(255,255,255,.10) 80%,rgba(255,255,255,0) 100%);
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%)}
-.status-bar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:49;pointer-events:none;background-color:#f7f6f2}
+.status-bar{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),12px);z-index:49;pointer-events:none;background-color:#ffffff}
 .nav-in{position:relative;display:flex;align-items:center;justify-content:space-between;height:64px}
 .nav-logo img{height:17px;width:auto;filter:invert(0)}
 .nav-links{display:flex;gap:34px;font-size:14px;font-weight:500}
@@ -47,7 +47,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(
 .lang-btn{-webkit-tap-highlight-color:transparent}
 .lang-btn.pressed{background:var(--ink);color:var(--paper);transform:scale(.97);transition:background .5s cubic-bezier(.4,0,.2,1),color .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .nav-glass{background-color:rgba(250,249,245,.94)}
+  .nav-glass{background-color:rgba(255,255,255,.94)}
 }
 @media(prefers-color-scheme:dark){
   @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
