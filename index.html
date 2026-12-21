@@ -33,7 +33,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(
   -webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.94) 28%,rgba(0,0,0,.72) 48%,rgba(0,0,0,.44) 66%,rgba(0,0,0,.20) 82%,rgba(0,0,0,.06) 93%,transparent 100%)}
-.status-bar{position:fixed;top:0;left:0;right:0;height:max(env(safe-area-inset-top),12px);z-index:49;pointer-events:none;background-color:#ffffff}
+.status-bar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);z-index:49;pointer-events:none;background-color:#ffffff}
 .nav-in{position:relative;display:flex;align-items:center;justify-content:space-between;height:64px}
 .nav-logo img{height:17px;width:auto;filter:invert(0)}
 .nav-links{display:flex;gap:34px;font-size:14px;font-weight:500}
@@ -46,6 +46,7 @@ nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(
 .lang-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--ink);background:transparent;color:var(--ink);font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background 1.4s cubic-bezier(.4,0,.2,1),color 1.4s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.4,0,.2,1)}
 .lang-btn{-webkit-tap-highlight-color:transparent}
 .lang-btn.pressed{background:var(--ink);color:var(--paper);transform:scale(.97);transition:background .5s cubic-bezier(.4,0,.2,1),color .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1)}
+@media(pointer:coarse){.status-bar{height:max(env(safe-area-inset-top),59px)}}
 @media(max-width:720px){.nav-links{display:none}}
 
 /* hero */
@@ -337,6 +338,22 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
     document.documentElement.lang=(lang==="en")?"en":"zh-CN";
   });
   document.addEventListener("dragstart",function(e){if(e.target.tagName==="IMG")e.preventDefault()});
+})();
+</script>
+
+<script>
+(function(){
+  var mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function refresh(){
+    var bar=document.querySelector(".status-bar");
+    if(!bar)return;
+    bar.style.height="60px";
+    void bar.offsetHeight;
+    bar.style.height="";
+    window.scrollBy(0,1);window.scrollBy(0,-1);
+  }
+  if(mq.addEventListener)mq.addEventListener("change",refresh);
+  else if(mq.addListener)mq.addListener(refresh);
 })();
 </script>
 </body>
