@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f6f2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a09">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>crasimple Intelligence — 把音乐，讲到你懂为止</title>
 <meta name="description" content="crasimple Intelligence（快识谱AI）是 ORBEAT 开发的音乐知识大模型：看得懂乐理，听得懂练耳，讲得明白。Glim、Halo、Cusp 三款模型。">
@@ -27,7 +29,7 @@ img{display:block;max-width:100%;-webkit-touch-callout:none;-webkit-user-select:
 
 /* nav */
 nav{position:fixed;inset:0 0 auto 0;z-index:50;color:var(--ink);padding-top:env(safe-area-inset-top)}
-nav::before{content:"";position:absolute;top:calc(-1 * env(safe-area-inset-top));left:0;right:0;height:calc(216px + env(safe-area-inset-top) * 2);pointer-events:none;
+nav::before{content:"";position:absolute;top:calc(-1 * env(safe-area-inset-top));left:0;right:0;height:calc(180px + env(safe-area-inset-top) * 2);pointer-events:none;
   background:linear-gradient(to bottom,rgba(250,249,245,.92) 0%,rgba(250,249,245,.92) 36%,rgba(250,249,245,.78) 52%,rgba(250,249,245,.50) 68%,rgba(250,249,245,.22) 84%,rgba(250,249,245,0) 100%);
   -webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.85) 58%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.25) 86%,transparent 100%);
