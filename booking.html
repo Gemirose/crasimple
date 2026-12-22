@@ -196,7 +196,8 @@ function errMsg(e){
   if(/invalid login credentials/i.test(m))return '邮箱或密码不对。';
   if(/token.*expired|expired/i.test(m))return '验证码过期了，请重新发送。';
   if(/invalid.*token|otp/i.test(m))return '验证码不对，再检查一下。';
-  if(/rate limit|too many/i.test(m))return '操作太频繁了，稍等一会儿再试。';
+  var sec=m.match(/after (\d+) seconds/i);if(sec)return '发得太频繁了，等 '+sec[1]+' 秒再点一次。';
+  if(/rate limit|too many|security purposes/i.test(m))return '操作太频繁了，稍等一会儿再试。';
   if(/password/i.test(m))return '密码不符合要求，至少 8 位。';
   if(/duplicate|unique/i.test(m))return '这个邮箱已经预约过了。';
   return m?('出错了：'+m):'网络出错了，请稍后再试。';
