@@ -59,6 +59,19 @@ mask:radial-gradient(circle at var(--tooth) 0,transparent calc(var(--tooth) - 1p
 .ticket span{color:var(--muted)}
 .hidden{display:none}
 .err{color:#c0392b;font-size:13px;margin-top:12px;min-height:18px}
+
+.checkin{margin-top:26px;border-top:1px solid var(--line);padding-top:26px;text-align:center}
+.checkin .clabel{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--muted)}
+.checkin .cnum{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin:8px 0 4px}
+.checkin .csub{font-size:13px;color:var(--ink2)}
+.checkin .cdays{display:flex;gap:6px;margin:22px 0 8px}
+.checkin .cday{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.checkin .cday.on{background:var(--ink)}
+.checkin .cmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.claim{margin-top:18px}
+.claim:disabled{opacity:.45}
+.ccount{font-size:13px;color:var(--muted);margin-top:12px}
+.ccount b{color:var(--ink);font-family:ui-monospace,Menlo,monospace}
 </style>
 </head>
 <body>
@@ -114,7 +127,17 @@ mask:radial-gradient(circle at var(--tooth) 0,transparent calc(var(--tooth) - 1p
         <div><span>预约模型</span><b id="t-model"></b></div>
         <div><span>通知邮箱</span><b id="t-email"></b></div><div class="barcode"><div class="bars"></div><div class="bno" id="t-bno"></div></div>
       </div>
-      <a class="btn" href="https://gemirose.github.io/crasimple/" style="text-decoration:none;text-align:center">回到官网</a>
+      
+      <div class="checkin">
+        <div class="clabel">累计赠送额度</div>
+        <div class="cnum" id="c-num">0</div>
+        <div class="csub">发布前每天签到，赠送 100 额度</div>
+        <div class="cdays" id="c-days"></div>
+        <div class="cmeta"><span>第 1 天</span><span id="c-claimed"></span><span>第 7 天</span></div>
+        <button class="btn claim" id="claimBtn">领取今日额度</button>
+        <div class="ccount" id="c-count"></div>
+      </div>
+<a class="btn" href="https://gemirose.github.io/crasimple/" style="text-decoration:none;text-align:center;margin-top:14px;background:transparent;color:var(--ink);border:1px solid var(--ink)">回到官网</a>
     </div>
   </section>
 </main>
@@ -169,6 +192,35 @@ $('bookBtn').onclick=function(){
   $('subtitle').textContent='正式发布时，我们会第一时间发邮件通知你。';
   show('step-done');
 };
+
+var checkin=null;
+try{checkin=JSON.parse(localStorage.getItem('crasimple_checkin')||'null')}catch(e){}
+if(!checkin)checkin={total:0,days:[]};
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function renderCheckin(){
+  $('c-num').textContent=checkin.total.toLocaleString();
+  var days=$('c-days');days.innerHTML='';
+  for(var i=0;i<7;i++){var d=document.createElement('div');d.className='cday'+(i<checkin.days.length?' on':'');days.appendChild(d)}
+  $('c-claimed').textContent='已领取 '+checkin.days.length+' 天';
+  var claimed=checkin.days.indexOf(todayStr())>-1;
+  $('claimBtn').disabled=claimed;
+  $('claimBtn').textContent=claimed?'✓ 今日已领取':'领取今日 100 额度';
+  tickCount();
+}
+function tickCount(){
+  var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  var diff=Math.max(0,next-now),h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
+  function pad(n){return (n<10?'0':'')+n}
+  $('c-count').innerHTML=checkin.days.indexOf(todayStr())>-1?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
+}
+setInterval(tickCount,1000);
+$('claimBtn').onclick=function(){
+  if(checkin.days.indexOf(todayStr())>-1)return;
+  checkin.days.push(todayStr());checkin.total+=100;
+  localStorage.setItem('crasimple_checkin',JSON.stringify(checkin));
+  renderCheckin();
+};
+renderCheckin();
 </script>
 </body>
 </html>
