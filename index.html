@@ -307,7 +307,7 @@ footer{background:var(--black);color:#8f8f8a;padding:52px 0 44px;font-size:14px}
   if(!("IntersectionObserver" in window)){els.forEach(function(el){el.classList.add("in")});return;}
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){e.target.classList.toggle("in",e.isIntersecting)});
-  },{threshold:.08});
+  },{threshold:0,rootMargin:'0px 0px 8% 0px'});
   els.forEach(function(el){io.observe(el)});
   document.addEventListener("gesturestart",function(e){e.preventDefault()});
   document.addEventListener("touchmove",function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
