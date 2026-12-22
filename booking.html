@@ -94,6 +94,26 @@ input:focus{border-color:var(--ink)}
     <button class="btn" id="registerBtn">注册并继续</button>
     <div class="err" id="err"></div>
     <p class="note">注册后自动登录，本次预约无需再次输入密码。</p>
+    <p class="note"><a href="#" id="toLogin" style="color:var(--ink2)">已有账号？直接登录</a></p>
+  </section>
+
+  <section class="card hidden" id="step-verify">
+    <label style="margin-top:0">邮箱验证码</label>
+    <input type="text" id="code" placeholder="6 位验证码" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.3em;text-align:center;font-size:22px;font-weight:700">
+    <p class="note" id="verifyNote" style="text-align:left"></p>
+    <button class="btn" id="verifyBtn" style="margin-top:18px">确认验证码</button>
+    <div class="err" id="errVerify"></div>
+    <p class="note"><a href="#" id="resend" style="color:var(--ink2)">没收到？重新发送</a></p>
+  </section>
+
+  <section class="card hidden" id="step-login">
+    <label style="margin-top:0">邮箱</label>
+    <input type="email" id="loginEmail" placeholder="name@example.com" autocomplete="email">
+    <label>密码</label>
+    <input type="password" id="loginPassword" placeholder="你的密码" autocomplete="current-password">
+    <button class="btn" id="loginBtn" style="margin-top:22px">登录并继续</button>
+    <div class="err" id="errLogin"></div>
+    <p class="note"><a href="#" id="toRegister" style="color:var(--ink2)">还没有账号？去注册</a></p>
   </section>
 
   <section class="card hidden" id="step-book">
@@ -144,81 +164,141 @@ document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('dragstart',function(e){e.preventDefault()});
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 var $=function(id){return document.getElementById(id)};
+var SB='https://mgskwlgbybhsvgealkak.supabase.co';
+var KEY='sb_publishable_jzJ82URadaq8QCjqol_HXg_OrAAliul';
+var session=null,booking=null,pendingEmail='',pendingName='';
+try{session=JSON.parse(localStorage.getItem('crasimple_session')||'null')}catch(e){}
 function show(step){
-  ['step-register','step-book','step-done'].forEach(function(id){$(id).classList.add('hidden')});
+  ['step-register','step-verify','step-login','step-book','step-done'].forEach(function(id){$(id).classList.add('hidden')});
   $(step).classList.remove('hidden');
-  $('s1').classList.toggle('on',true);
-  $('s2').classList.toggle('on',step!=='step-register');
+  $('s2').classList.toggle('on',step==='step-book'||step==='step-done');
   $('s3').classList.toggle('on',step==='step-done');
   window.scrollTo(0,0);
 }
 function hideHead(){$('title').textContent='预约成功';$('subtitle').textContent='正式发布时，我们会第一时间发邮件通知你。'}
-var user=null;
-try{user=JSON.parse(localStorage.getItem('crasimple_user')||'null')}catch(e){}
-var booking=null;
-try{booking=JSON.parse(localStorage.getItem('crasimple_booking')||'null')}catch(e){}
-if(booking&&user){fillTicket();show('step-done');hideHead();}
-else if(user){$('who').textContent='已登录：'+user.email;show('step-book');$('title').textContent='选择模型';}
-
+function busy(btn,on,text){btn.disabled=on;btn.style.opacity=on?.55:1;if(text)btn.textContent=text}
+function api(path,opts){
+  opts=opts||{};opts.headers=Object.assign({'apikey':KEY,'Content-Type':'application/json'},opts.headers||{});
+  if(session&&session.access_token)opts.headers['Authorization']='Bearer '+session.access_token;
+  return fetch(SB+path,opts).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
+      if(!r.ok)throw (j||{message:t||('请求失败 '+r.status)});
+      return j;});
+  });
+}
+function errMsg(e){
+  var m=(e&&(e.msg||e.message||e.error_description||e.error))||'';
+  if(/already registered|already exists/i.test(m))return '这个邮箱已经注册过了，请直接登录。';
+  if(/invalid login credentials/i.test(m))return '邮箱或密码不对。';
+  if(/token.*expired|expired/i.test(m))return '验证码过期了，请重新发送。';
+  if(/invalid.*token|otp/i.test(m))return '验证码不对，再检查一下。';
+  if(/rate limit|too many/i.test(m))return '操作太频繁了，稍等一会儿再试。';
+  if(/password/i.test(m))return '密码不符合要求，至少 8 位。';
+  if(/duplicate|unique/i.test(m))return '这个邮箱已经预约过了。';
+  return m?('出错了：'+m):'网络出错了，请稍后再试。';
+}
+function saveSession(s){session=s;localStorage.setItem('crasimple_session',JSON.stringify(s))}
+function afterAuth(){
+  var u=session.user;
+  var name=pendingName||(u.user_metadata&&u.user_metadata.nickname)||'';
+  return api('/rest/v1/crasimple_profiles',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates'},
+    body:JSON.stringify({id:u.id,nickname:name,email:u.email})}).catch(function(){})
+  .then(function(){return api('/rest/v1/crasimple_bookings?select=*&user_id=eq.'+u.id)})
+  .then(function(rows){
+    if(rows&&rows.length){booking=rows[0];fillTicket();renderCheckin();hideHead();show('step-done');}
+    else{$('who').textContent='已登录：'+u.email;$('title').textContent='选择模型';
+      $('subtitle').textContent='选一款你想第一时间体验的模型，确认即可完成预约。';show('step-book');}
+  });
+}
 $('registerBtn').onclick=function(){
   var name=$('name').value.trim(),email=$('email').value.trim(),pw=$('password').value;
   if(!name)return $('err').textContent='请填写昵称。';
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('err').textContent='邮箱格式不对。';
   if(pw.length<8)return $('err').textContent='密码至少 8 位。';
   if(!$('agree').checked)return $('err').textContent='请先勾选同意用户协议与隐私政策。';
-  user={name:name,email:email};
-  localStorage.setItem('crasimple_user',JSON.stringify(user));
-  $('who').textContent='注册成功，已自动登录：'+email;
-  $('title').textContent='选择模型';
-  $('subtitle').textContent='选一款你想第一时间体验的模型，确认即可完成预约。';
-  show('step-book');
+  $('err').textContent='';busy($('registerBtn'),true,'正在注册…');
+  api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:email,password:pw,data:{nickname:name}})})
+  .then(function(j){
+    busy($('registerBtn'),false,'注册并继续');
+    if(j&&j.access_token){saveSession(j);return afterAuth();}
+    if(j&&j.identities&&j.identities.length===0){$('err').textContent='这个邮箱已经注册过了，请直接登录。';return;}
+    pendingEmail=email;pendingName=name;
+    $('verifyNote').textContent='验证码已发到 '+email+'，10 分钟内有效。发件人是「crasimple团队」，没看到请翻一下垃圾箱。';
+    $('title').textContent='确认邮箱';show('step-verify');
+  }).catch(function(e){busy($('registerBtn'),false,'注册并继续');$('err').textContent=errMsg(e);});
 };
-document.querySelectorAll('.model').forEach(function(m){
-  m.onclick=function(){m.classList.toggle('sel')};
-});
+$('verifyBtn').onclick=function(){
+  var code=$('code').value.trim();
+  if(!/^\d{6}$/.test(code))return $('errVerify').textContent='请填写 6 位验证码。';
+  $('errVerify').textContent='';busy($('verifyBtn'),true,'正在确认…');
+  api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail,token:code})})
+  .then(function(j){busy($('verifyBtn'),false,'确认验证码');saveSession(j);return afterAuth();})
+  .catch(function(e){busy($('verifyBtn'),false,'确认验证码');$('errVerify').textContent=errMsg(e);});
+};
+$('resend').onclick=function(ev){
+  ev.preventDefault();$('errVerify').textContent='';
+  api('/auth/v1/resend',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail})})
+  .then(function(){$('verifyNote').textContent='新的验证码已发到 '+pendingEmail+'，10 分钟内有效。';})
+  .catch(function(e){$('errVerify').textContent=errMsg(e);});
+};
+$('toLogin').onclick=function(ev){ev.preventDefault();$('title').textContent='登录';show('step-login');};
+$('toRegister').onclick=function(ev){ev.preventDefault();$('title').textContent='立即预约';show('step-register');};
+$('loginBtn').onclick=function(){
+  var email=$('loginEmail').value.trim(),pw=$('loginPassword').value;
+  if(!email||!pw)return $('errLogin').textContent='请填写邮箱和密码。';
+  $('errLogin').textContent='';busy($('loginBtn'),true,'正在登录…');
+  api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email,password:pw})})
+  .then(function(j){busy($('loginBtn'),false,'登录并继续');saveSession(j);return afterAuth();})
+  .catch(function(e){busy($('loginBtn'),false,'登录并继续');$('errLogin').textContent=errMsg(e);});
+};
+document.querySelectorAll('.model').forEach(function(m){m.onclick=function(){m.classList.toggle('sel')}});
 function fillTicket(){
   $('t-no').textContent=booking.no;$('t-bno').textContent=booking.no;
-  $('t-model').textContent=(booking.models||[booking.model]).join('、');
-  $('t-email').textContent=user.email;
+  $('t-model').textContent=(booking.models||[]).join('、');
+  $('t-email').textContent=booking.email||session.user.email;
 }
 $('bookBtn').onclick=function(){
   var picked=[].map.call(document.querySelectorAll('.model.sel'),function(m){return m.dataset.model});
   if(!picked.length){alert('至少选择一款模型。');return}
-  booking={models:picked,no:'CS-'+Date.now().toString(36).toUpperCase().slice(-6),at:new Date().toISOString()};
-  localStorage.setItem('crasimple_booking',JSON.stringify(booking));
-  fillTicket();
-  hideHead();show('step-done');
+  busy($('bookBtn'),true,'正在预约…');
+  var no='CS-'+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+  api('/rest/v1/crasimple_bookings',{method:'POST',headers:{'Prefer':'return=representation'},
+    body:JSON.stringify({no:no,user_id:session.user.id,email:session.user.email,models:picked})})
+  .then(function(rows){busy($('bookBtn'),false,'确认预约');booking=rows[0];fillTicket();renderCheckin();hideHead();show('step-done');})
+  .catch(function(e){busy($('bookBtn'),false,'确认预约');
+    if(/duplicate|unique/i.test((e&&e.message)||''))afterAuth();else alert(errMsg(e));});
 };
-
-var checkin=null;
-try{checkin=JSON.parse(localStorage.getItem('crasimple_checkin')||'null')}catch(e){}
-if(!checkin)checkin={total:0,days:[]};
-function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function todayStr(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'})}
 function renderCheckin(){
-  $('c-num').textContent=checkin.total.toLocaleString();
-  var days=$('c-days');days.innerHTML='';
-  for(var i=0;i<7;i++){var d=document.createElement('div');d.className='cday'+(i<checkin.days.length?' on':'');days.appendChild(d)}
-  $('c-claimed').textContent='已领取 '+Math.min(checkin.days.length,7)+' 天';
-  var claimed=checkin.days.indexOf(todayStr())>-1;
-  var full=checkin.days.length>=7;
+  var days=(booking&&booking.checkin_days)||[],total=(booking&&booking.quota)||0;
+  $('c-num').textContent=total.toLocaleString();
+  var box=$('c-days');box.innerHTML='';
+  for(var i=0;i<7;i++){var d=document.createElement('div');d.className='cday'+(i<days.length?' on':'');box.appendChild(d)}
+  $('c-claimed').textContent='已领取 '+Math.min(days.length,7)+' 天';
+  var claimed=days.indexOf(todayStr())>-1,full=days.length>=7;
   $('claimBtn').disabled=claimed||full;
   $('claimBtn').textContent=full?'✓ 已领满 700 额度':(claimed?'✓ 今日已领取':'领取今日 100 额度');
   tickCount();
 }
 function tickCount(){
+  var days=(booking&&booking.checkin_days)||[];
   var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   var diff=Math.max(0,next-now),h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
   function pad(n){return (n<10?'0':'')+n}
-  $('c-count').innerHTML=(checkin.days.length<7&&checkin.days.indexOf(todayStr())>-1)?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
+  $('c-count').innerHTML=(days.length<7&&days.indexOf(todayStr())>-1)?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
 }
 setInterval(tickCount,1000);
 $('claimBtn').onclick=function(){
-  if(checkin.days.length>=7||checkin.days.indexOf(todayStr())>-1)return;
-  checkin.days.push(todayStr());checkin.total+=100;
-  localStorage.setItem('crasimple_checkin',JSON.stringify(checkin));
-  renderCheckin();
+  busy($('claimBtn'),true,'正在领取…');
+  api('/rest/v1/rpc/crasimple_claim_checkin',{method:'POST',body:'{}'})
+  .then(function(rows){if(rows&&rows[0]){booking.quota=rows[0].quota;booking.checkin_days=rows[0].checkin_days;}renderCheckin();})
+  .catch(function(e){renderCheckin();alert(errMsg(e));});
 };
-renderCheckin();
+if(session&&session.refresh_token){
+  api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})})
+  .then(function(j){saveSession(j);return afterAuth();})
+  .catch(function(){localStorage.removeItem('crasimple_session');session=null;});
+}
 </script>
 </body>
 </html>
