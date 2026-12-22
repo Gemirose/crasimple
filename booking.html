@@ -71,6 +71,9 @@ input:focus{border-color:var(--ink)}
 .claim:disabled{opacity:.45}
 .ccount{font-size:13px;color:var(--muted);margin-top:12px}
 .ccount b{color:var(--ink);font-family:ui-monospace,Menlo,monospace}
+.codeboxes{display:flex;gap:8px;justify-content:space-between}
+.codeboxes input{flex:1;min-width:0;height:64px;text-align:center;font-size:26px;font-weight:800;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;outline:none;font-family:ui-monospace,Menlo,monospace}
+.codeboxes input:focus{border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -99,7 +102,7 @@ input:focus{border-color:var(--ink)}
 
   <section class="card hidden" id="step-verify">
     <label style="margin-top:0">邮箱验证码</label>
-    <input type="text" id="code" placeholder="6 位验证码" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="letter-spacing:.3em;text-align:center;font-size:22px;font-weight:700">
+    <div class="codeboxes" id="codeboxes"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第1位"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第2位"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第3位"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第4位"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第5位"><input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="验证码第6位"></div>
     <p class="note" id="verifyNote" style="text-align:left"></p>
     <button class="btn" id="verifyBtn" style="margin-top:18px">确认验证码</button>
     <div class="err" id="errVerify"></div>
@@ -227,8 +230,24 @@ $('registerBtn').onclick=function(){
     $('title').textContent='确认邮箱';show('step-verify');
   }).catch(function(e){busy($('registerBtn'),false,'注册并继续');$('err').textContent=errMsg(e);});
 };
+var codeInputs=[].slice.call(document.querySelectorAll('#codeboxes input'));
+codeInputs.forEach(function(inp,idx){
+  inp.addEventListener('input',function(){
+    inp.value=inp.value.replace(/\D/g,'').slice(-1);
+    if(inp.value&&idx<5)codeInputs[idx+1].focus();
+  });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Backspace'&&!inp.value&&idx>0)codeInputs[idx-1].focus();
+  });
+  inp.addEventListener('paste',function(e){
+    e.preventDefault();
+    var t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);
+    t.split('').forEach(function(ch,i){if(codeInputs[i])codeInputs[i].value=ch});
+    if(t.length)codeInputs[Math.min(t.length,5)].focus();
+  });
+});
 $('verifyBtn').onclick=function(){
-  var code=$('code').value.trim();
+  var code=[].map.call(document.querySelectorAll('#codeboxes input'),function(i){return i.value}).join('');
   if(!/^\d{6}$/.test(code))return $('errVerify').textContent='请填写 6 位验证码。';
   $('errVerify').textContent='';busy($('verifyBtn'),true,'正在确认…');
   api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail,token:code})})
