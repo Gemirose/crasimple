@@ -1,8 +1,40 @@
 # crasimple Intelligence
 
+crasimple Intelligence is a music knowledge model by ORBEAT, part of the NEORBEAT Group.
+
+**Currently in development.**
+
+Official website: https://gemirose.github.io/crasimple/
+
+## What it can do
+
+- Explain music theory — intervals, chords, modes, musical form and more — in an easy-to-understand way
+- Ear-training explanations: identify intervals, chords and melodies by ear, and explain the reasoning behind them
+- Answer all kinds of music questions, with multilingual support
+
+## Three models
+
+| Model | Tier |
+| --- | --- |
+| Glim | PRO｜Basic |
+| Halo | MAX｜Advanced |
+| Cusp | Ultra｜Flagship |
+
+## This repository
+
+This is the repository for the crasimple Intelligence official website. The website is updated continuously; the model itself has not been publicly released yet.
+
+## Support
+
+- GPT-6.3 Astra
+
+---
+
+# crasimple Intelligence
+
 crasimple Intelligence（快识谱AI）是 ORBEAT 旗下的音乐知识大模型，隶属 NEORBEAT（拟奥比特）集团。
 
-**我们正在制作中。Currently in development.**
+**我们正在制作中。**
 
 官网：https://gemirose.github.io/crasimple/
 
