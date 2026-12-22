@@ -47,8 +47,15 @@ input:focus{border-color:var(--ink)}
 .success .big{font-size:56px;line-height:1}
 .success h2{font-size:28px;letter-spacing:-.02em;margin:18px 0 10px}
 .success p{color:var(--ink2);line-height:1.75;font-size:15px}
-.ticket{margin:24px 0;border:1px dashed var(--muted);border-radius:20px;padding:20px;text-align:left}
-.ticket div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+".ticket{margin:24px 0;background:var(--paper);padding:22px 20px 18px;text-align:left;position:relative;
+--tooth:12px;
+-webkit-mask:radial-gradient(circle at var(--tooth) 0,transparent calc(var(--tooth) - 1px),#000 var(--tooth)) top left/calc(var(--tooth)*2) 51% repeat-x,radial-gradient(circle at var(--tooth) 100%,transparent calc(var(--tooth) - 1px),#000 var(--tooth)) bottom left/calc(var(--tooth)*2) 51% repeat-x;
+mask:radial-gradient(circle at var(--tooth) 0,transparent calc(var(--tooth) - 1px),#000 var(--tooth)) top left/calc(var(--tooth)*2) 51% repeat-x,radial-gradient(circle at var(--tooth) 100%,transparent calc(var(--tooth) - 1px),#000 var(--tooth)) bottom left/calc(var(--tooth)*2) 51% repeat-x}
+.ticket .thead{text-align:center;font-size:11px;font-weight:700;letter-spacing:.28em;color:var(--muted);padding-bottom:14px;border-bottom:1px dashed var(--muted);margin-bottom:8px}
+.ticket .barcode{margin-top:16px;padding-top:14px;border-top:1px dashed var(--muted);text-align:center}
+.ticket .bars{height:38px;background:repeating-linear-gradient(to right,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px,var(--ink) 10px 13px,transparent 13px 15px)}
+.ticket .bno{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.3em;color:var(--ink2);margin-top:8px}
+.ticket div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;font-size:14px}.ticket span{white-space:nowrap;flex:none}.ticket b{text-align:right;word-break:break-all}
 .ticket span{color:var(--muted)}
 .hidden{display:none}
 .err{color:#c0392b;font-size:13px;margin-top:12px;min-height:18px}
@@ -102,10 +109,10 @@ input:focus{border-color:var(--ink)}
       <div class="big">♪</div>
       <h2>预约成功</h2>
       <p>你已进入首批体验名单。<br>正式发布时，我们会发邮件到你的邮箱。</p>
-      <div class="ticket">
+      <div class="ticket"><div class="thead">CRASIMPLE INTELLIGENCE</div>
         <div><span>预约编号</span><b id="t-no"></b></div>
         <div><span>预约模型</span><b id="t-model"></b></div>
-        <div><span>通知邮箱</span><b id="t-email"></b></div>
+        <div><span>通知邮箱</span><b id="t-email"></b></div><div class="barcode"><div class="bars"></div><div class="bno" id="t-bno"></div></div>
       </div>
       <a class="btn" href="https://gemirose.github.io/crasimple/" style="text-decoration:none;text-align:center">回到官网</a>
     </div>
@@ -148,8 +155,8 @@ document.querySelectorAll('.model').forEach(function(m){
   m.onclick=function(){m.classList.toggle('sel')};
 });
 function fillTicket(){
-  $('t-no').textContent=booking.no;
-  $('t-model').textContent=(booking.models||[booking.model]).map(function(m){return 'crasimple Intelligence '+m}).join('、');
+  $('t-no').textContent=booking.no;$('t-bno').textContent=booking.no;
+  $('t-model').textContent=(booking.models||[booking.model]).join('、');
   $('t-email').textContent=user.email;
 }
 $('bookBtn').onclick=function(){
