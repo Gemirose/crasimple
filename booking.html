@@ -123,7 +123,7 @@ input:focus{border-color:var(--ink)}
       <div class="checkin">
         <div class="clabel">累计赠送额度</div>
         <div class="cnum" id="c-num">0</div>
-        <div class="csub">发布前前七天每天签到，赠送 100 额度</div>
+        <div class="csub">发布前七天每天签到，赠送 100 额度</div>
         <div class="cdays" id="c-days"></div>
         <div class="cmeta"><span>第 1 天</span><span id="c-claimed"></span><span>第 7 天</span></div>
         <button class="btn claim" id="claimBtn">领取今日额度</button>
@@ -198,21 +198,22 @@ function renderCheckin(){
   $('c-num').textContent=checkin.total.toLocaleString();
   var days=$('c-days');days.innerHTML='';
   for(var i=0;i<7;i++){var d=document.createElement('div');d.className='cday'+(i<checkin.days.length?' on':'');days.appendChild(d)}
-  $('c-claimed').textContent='已领取 '+checkin.days.length+' 天';
+  $('c-claimed').textContent='已领取 '+Math.min(checkin.days.length,7)+' 天';
   var claimed=checkin.days.indexOf(todayStr())>-1;
-  $('claimBtn').disabled=claimed;
-  $('claimBtn').textContent=claimed?'✓ 今日已领取':'领取今日 100 额度';
+  var full=checkin.days.length>=7;
+  $('claimBtn').disabled=claimed||full;
+  $('claimBtn').textContent=full?'✓ 已领满 700 额度':(claimed?'✓ 今日已领取':'领取今日 100 额度');
   tickCount();
 }
 function tickCount(){
   var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   var diff=Math.max(0,next-now),h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
   function pad(n){return (n<10?'0':'')+n}
-  $('c-count').innerHTML=checkin.days.indexOf(todayStr())>-1?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
+  $('c-count').innerHTML=(checkin.days.length<7&&checkin.days.indexOf(todayStr())>-1)?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
 }
 setInterval(tickCount,1000);
 $('claimBtn').onclick=function(){
-  if(checkin.days.indexOf(todayStr())>-1)return;
+  if(checkin.days.length>=7||checkin.days.indexOf(todayStr())>-1)return;
   checkin.days.push(todayStr());checkin.total+=100;
   localStorage.setItem('crasimple_checkin',JSON.stringify(checkin));
   renderCheckin();
