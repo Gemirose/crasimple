@@ -170,7 +170,7 @@ document.addEventListener('gesturestart',function(e){e.preventDefault()});
 var $=function(id){return document.getElementById(id)};
 var SB='https://mgskwlgbybhsvgealkak.supabase.co';
 var KEY='sb_publishable_jzJ82URadaq8QCjqol_HXg_OrAAliul';
-var session=null,booking=null,pendingEmail='',pendingName='';
+var session=null,booking=null,pendingEmail='',pendingName='',pendingPassword='';
 try{session=JSON.parse(localStorage.getItem('crasimple_session')||'null')}catch(e){}
 function show(step){
   ['step-register','step-verify','step-login','step-book','step-done'].forEach(function(id){$(id).classList.add('hidden')});
@@ -226,7 +226,7 @@ $('registerBtn').onclick=function(){
     busy($('registerBtn'),false,'注册并继续');
     if(j&&j.access_token){saveSession(j);return afterAuth();}
     if(j&&j.identities&&j.identities.length===0){$('err').textContent='这个邮箱已经注册过了，请直接登录。';return;}
-    pendingEmail=email;pendingName=name;
+    pendingEmail=email;pendingName=name;pendingPassword=pw;
     $('verifyNote').textContent='验证码已发到 '+email+'，10 分钟内有效。发件人是「crasimple团队」，没看到请翻一下垃圾箱。';
     $('title').textContent='确认邮箱';show('step-verify');
   }).catch(function(e){busy($('registerBtn'),false,'注册并继续');$('err').textContent=errMsg(e);});
@@ -252,7 +252,16 @@ $('verifyBtn').onclick=function(){
   if(!/^\d{6}$/.test(code))return $('errVerify').textContent='请填写 6 位验证码。';
   $('errVerify').textContent='';busy($('verifyBtn'),true,'正在确认…');
   api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail,token:code})})
-  .then(function(j){busy($('verifyBtn'),false,'确认验证码');saveSession(j);return afterAuth();})
+  .then(function(j){
+    saveSession(j);
+    // 未验证账号重新注册时后台不会更新密码；验证码已证明邮箱归属，
+    // 在此把本次填写的密码正式设到账号上，之后才能用它登录。
+    var pw=pendingPassword;pendingPassword='';
+    if(!pw)return null;
+    return api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw,data:{nickname:pendingName}})})
+      .catch(function(){alert('邮箱已确认，但密码没更新成功。预约可以继续，先不要退出登录，并把这个情况告诉我们处理。');});
+  })
+  .then(function(){busy($('verifyBtn'),false,'确认验证码');return afterAuth();})
   .catch(function(e){busy($('verifyBtn'),false,'确认验证码');$('errVerify').textContent=errMsg(e);});
 };
 $('resend').onclick=function(ev){
