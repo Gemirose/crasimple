@@ -119,8 +119,6 @@ input:focus{border-color:var(--ink)}
   <section class="card hidden" id="step-done">
     <div class="success">
       
-      <h2>预约成功</h2>
-      <p>你已进入首批体验名单。<br>正式发布时，我们会发邮件到你的邮箱。</p>
       
       <div class="checkin">
         <div class="clabel">累计赠送额度</div>
@@ -154,7 +152,7 @@ function show(step){
   $('s3').classList.toggle('on',step==='step-done');
   window.scrollTo(0,0);
 }
-function hideHead(){$('title').style.display='none';$('subtitle').style.display='none';document.querySelector('.steps').style.display='none';document.querySelector('main').style.paddingTop='88px'}
+function hideHead(){$('title').textContent='预约成功';$('subtitle').textContent='正式发布时，我们会第一时间发邮件通知你。'}
 var user=null;
 try{user=JSON.parse(localStorage.getItem('crasimple_user')||'null')}catch(e){}
 var booking=null;
