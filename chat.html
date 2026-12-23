@@ -97,7 +97,7 @@ function addAI(t){
 }
 function send(){
   var t=input.value.trim();if(!t)return;
-  input.value="";addUser(t);addAI("Glim 正在思考…");window.__crasimpleChat(t,function(a){var bs=document.querySelectorAll(".b");if(bs.length)bs[bs.length-1].textContent=a;});
+  input.value="";addUser(t);addAI("Glim 正在思考…");var sb=document.getElementById("send");if(sb){sb.disabled=true;sb.style.opacity=.35}window.__crasimpleChat(t,function(a){if(sb){sb.disabled=false;sb.style.opacity=1}var bs=document.querySelectorAll(".b");if(bs.length)bs[bs.length-1].textContent=a;});
 }
 document.getElementById("send").onclick=send;
 input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
