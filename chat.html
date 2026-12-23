@@ -159,7 +159,7 @@ var history=[];
 function token(){try{var s=JSON.parse(localStorage.getItem('crasimple_session')||'null');return s&&s.access_token}catch(e){return null}}
 window.__crasimpleChat=function(text,onDone){
  history.push({role:'user',content:text});
- fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token()||'')},body:JSON.stringify({messages:history})})
+ (function(){try{var ss=JSON.parse(localStorage.getItem('crasimple_session')||'null');if(ss&&ss.refresh_token&&(!ss.expires_at||ss.expires_at*1000<Date.now()+60000)){return fetch('https://mgskwlgbybhsvgealkak.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':'sb_publishable_jzJ82URadaq8QCjqol_HXg_OrAAliul','Content-Type':'application/json'},body:JSON.stringify({refresh_token:ss.refresh_token})}).then(function(r){return r.json()}).then(function(j){if(j&&j.access_token)localStorage.setItem('crasimple_session',JSON.stringify(j))}).catch(function(){})}}catch(e){}return Promise.resolve()})().then(function(){return fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token()||'')},body:JSON.stringify({messages:history})})})
  .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
  .then(function(x){if(x.ok&&x.j.answer){history.push({role:'assistant',content:x.j.answer});onDone(x.j.answer)}else onDone(x.j.error||'出错了，请稍后再试。')})
  .catch(function(){onDone('网络出错了，请稍后再试。')});
