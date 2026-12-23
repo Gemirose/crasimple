@@ -148,5 +148,19 @@ if(typeof reply==='function'){
   };
 }
 apply();
-})();</script></body>
+})();</script><script>(function(){
+var css=document.createElement('style');css.textContent='#histBtn{width:40px;height:40px;border-radius:50%;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font-size:18px}#drawer{position:fixed;left:0;top:0;bottom:0;width:min(320px,85vw);background:var(--bg,#faf9f5);color:inherit;z-index:200;transform:translateX(-105%);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:20px 0 60px rgba(0,0,0,.15);padding:20px;box-sizing:border-box;overflow:auto}#drawer.open{transform:none}#drawer button{width:100%;text-align:left;padding:12px;border:0;border-radius:14px;background:transparent;color:inherit;cursor:pointer;font-size:15px}#drawer button:hover{background:rgba(127,127,127,.12)}#newChat{border:1px solid currentColor!important;text-align:center!important;font-weight:700;margin-bottom:14px}.msg-actions{display:flex;gap:8px;margin-top:6px;opacity:.65}.msg-actions button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:8px}textarea{resize:none}';document.head.appendChild(css);
+var nav=document.querySelector('nav');if(nav){var hb=document.createElement('button');hb.id='histBtn';hb.textContent='☰';hb.title='历史对话';nav.insertBefore(hb,nav.firstChild)}
+var drawer=document.createElement('div');drawer.id='drawer';drawer.innerHTML='<button id="newChat">＋ 新对话</button><div id="histList"></div>';document.body.appendChild(drawer);
+function hist(){try{return JSON.parse(localStorage.getItem('crasimple_chats')||'[]')}catch(e){return[]}}
+function saveHist(h){localStorage.setItem('crasimple_chats',JSON.stringify(h.slice(0,50)))}
+function renderHist(){var list=document.getElementById('histList');list.innerHTML='';hist().forEach(function(c,i){var b=document.createElement('button');b.textContent=c.title||'新对话';b.onclick=function(){drawer.classList.remove('open');alert(c.title)};var d=document.createElement('button');d.textContent='删除';d.style.width='auto';d.onclick=function(){var h=hist();h.splice(i,1);saveHist(h);renderHist()};var row=document.createElement('div');row.style.display='flex';row.appendChild(b);row.appendChild(d);list.appendChild(row)})}
+document.addEventListener('click',function(e){if(e.target.id==='histBtn'){renderHist();drawer.classList.toggle('open')}if(e.target.id==='newChat'){var m=document.getElementById('msgs');if(m)m.innerHTML='';var em=document.getElementById('empty');if(em)em.style.display='';drawer.classList.remove('open')}});
+var input=document.getElementById('input');
+if(input){input.addEventListener('input',function(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px'});input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();var s=document.getElementById('send');if(s)s.click()}})}
+var msgs=document.getElementById('msgs');
+if(msgs){new MutationObserver(function(){msgs.querySelectorAll('.msg,.message').forEach(function(m){if(m.dataset.actions)return;m.dataset.actions=1;var a=document.createElement('div');a.className='msg-actions';a.innerHTML='<button>复制</button>';a.querySelector('button').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(m.innerText)};m.appendChild(a)});msgs.scrollTop=msgs.scrollHeight}).observe(msgs,{childList:true,subtree:true})}
+})();
+</script>
+</body>
 </html>
