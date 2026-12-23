@@ -169,6 +169,7 @@ document.addEventListener('contextmenu',function(e){e.preventDefault()});
 document.addEventListener('dragstart',function(e){e.preventDefault()});
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 var $=function(id){return document.getElementById(id)};
+function L(zh,en){return localStorage.getItem('crasimple_lang')==='en'?en:zh}
 var SB='https://mgskwlgbybhsvgealkak.supabase.co';
 var KEY='sb_publishable_jzJ82URadaq8QCjqol_HXg_OrAAliul';
 var session=null,booking=null,pendingEmail='',pendingName='',pendingPassword='';
@@ -180,28 +181,28 @@ function show(step){
   $('s3').classList.toggle('on',step==='step-done');
   window.scrollTo(0,0);
 }
-function hideHead(){$('title').textContent='预约成功';$('subtitle').textContent='正式发布时，我们会第一时间发邮件通知你。'}
+function hideHead(){$('title').textContent=L('预约成功','Booking confirmed');$('subtitle').textContent=L('正式发布时，我们会第一时间发邮件通知你。','We will email you as soon as we launch.')}
 function busy(btn,on,text){btn.disabled=on;btn.style.opacity=on?.55:1;if(text)btn.textContent=text}
 function api(path,opts){
   opts=opts||{};opts.headers=Object.assign({'apikey':KEY,'Content-Type':'application/json'},opts.headers||{});
   if(session&&session.access_token)opts.headers['Authorization']='Bearer '+session.access_token;
   return fetch(SB+path,opts).then(function(r){
     return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}
-      if(!r.ok)throw (j||{message:t||('请求失败 '+r.status)});
+      if(!r.ok)throw (j||{message:t||(L('请求失败 ','Request failed ')+r.status)});
       return j;});
   });
 }
 function errMsg(e){
   var m=(e&&(e.msg||e.message||e.error_description||e.error))||'';
-  if(/already registered|already exists/i.test(m))return '这个邮箱已经注册过了，请直接登录。';
-  if(/invalid login credentials/i.test(m))return '邮箱或密码不对。';
-  if(/token.*expired|expired/i.test(m))return '验证码过期了，请重新发送。';
-  if(/invalid.*token|otp/i.test(m))return '验证码不对，再检查一下。';
-  var sec=m.match(/after (\d+) seconds/i);if(sec)return '发得太频繁了，等 '+sec[1]+' 秒再点一次。';
-  if(/rate limit|too many|security purposes/i.test(m))return '操作太频繁了，稍等一会儿再试。';
-  if(/password/i.test(m))return '密码不符合要求，至少 8 位。';
-  if(/duplicate|unique/i.test(m))return '这个邮箱已经预约过了。';
-  return m?('出错了：'+m):'网络出错了，请稍后再试。';
+  if(/already registered|already exists/i.test(m))return L('这个邮箱已经注册过了，请直接登录。','This email is already registered. Please sign in.');
+  if(/invalid login credentials/i.test(m))return L('邮箱或密码不对。','Incorrect email or password.');
+  if(/token.*expired|expired/i.test(m))return L('验证码过期了，请重新发送。','The code has expired. Please resend it.');
+  if(/invalid.*token|otp/i.test(m))return L('验证码不对，再检查一下。','Incorrect code. Please check it again.');
+  var sec=m.match(/after (\d+) seconds/i);if(sec)return L('发得太频繁了，等 '+sec[1]+' 秒再点一次。','Too many attempts. Try again in '+sec[1]+' seconds.');
+  if(/rate limit|too many|security purposes/i.test(m))return L('操作太频繁了，稍等一会儿再试。','Too many attempts. Please wait a moment and try again.');
+  if(/password/i.test(m))return L('密码不符合要求，至少 8 位。','Password must be at least 8 characters.');
+  if(/duplicate|unique/i.test(m))return L('这个邮箱已经预约过了。','This email has already booked.');
+  return m?(L('出错了：','Something went wrong: ')+m):L('网络出错了，请稍后再试。','Network error. Please try again later.');
 }
 function saveSession(s){session=s;localStorage.setItem('crasimple_session',JSON.stringify(s))}
 function afterAuth(){
@@ -212,26 +213,26 @@ function afterAuth(){
   .then(function(){return api('/rest/v1/crasimple_bookings?select=*&user_id=eq.'+u.id)})
   .then(function(rows){
     if(rows&&rows.length){booking=rows[0];fillTicket();renderCheckin();hideHead();show('step-done');}
-    else{$('who').textContent='已登录：'+u.email;$('title').textContent='选择模型';
-      $('subtitle').textContent='选一款你想第一时间体验的模型，确认即可完成预约。';show('step-book');}
+    else{$('who').textContent=L('已登录：','Signed in: ')+u.email;$('title').textContent=L('选择模型','Choose models');
+      $('subtitle').textContent=L('选一款你想第一时间体验的模型，确认即可完成预约。','Pick the models you want to try first, then confirm to finish booking.');show('step-book');}
   });
 }
 $('registerBtn').onclick=function(){
   var name=$('name').value.trim(),email=$('email').value.trim(),pw=$('password').value;
-  if(!name)return $('err').textContent='请填写昵称。';
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('err').textContent='邮箱格式不对。';
-  if(pw.length<8)return $('err').textContent='密码至少 8 位。';
-  if(!$('agree').checked)return $('err').textContent='请先勾选同意用户协议与隐私政策。';
-  $('err').textContent='';busy($('registerBtn'),true,'正在注册…');
+  if(!name)return $('err').textContent=L('请填写昵称。','Please enter a nickname.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return $('err').textContent=L('邮箱格式不对。','Please enter a valid email.');
+  if(pw.length<8)return $('err').textContent=L('密码至少 8 位。','Password must be at least 8 characters.');
+  if(!$('agree').checked)return $('err').textContent=L('请先勾选同意用户协议与隐私政策。','Please agree to the Terms of Service and Privacy Policy first.');
+  $('err').textContent='';busy($('registerBtn'),true,L('正在注册…','Signing up…'));
   api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:email,password:pw,data:{nickname:name}})})
   .then(function(j){
-    busy($('registerBtn'),false,'注册并继续');
+    busy($('registerBtn'),false,L('注册并继续','Sign up and continue'));
     if(j&&j.access_token){saveSession(j);return afterAuth();}
-    if(j&&j.identities&&j.identities.length===0){$('err').textContent='这个邮箱已经注册过了，请直接登录。';return;}
+    if(j&&j.identities&&j.identities.length===0){$('err').textContent=L('这个邮箱已经注册过了，请直接登录。','This email is already registered. Please sign in.');return;}
     pendingEmail=email;pendingName=name;pendingPassword=pw;
-    $('verifyNote').textContent='验证码已发到 '+email+'，10 分钟内有效。发件人是「crasimple团队」，没看到请翻一下垃圾箱。';
-    $('title').textContent='确认邮箱';show('step-verify');
-  }).catch(function(e){busy($('registerBtn'),false,'注册并继续');$('err').textContent=errMsg(e);});
+    $('verifyNote').textContent=L('验证码已发到 '+email+'，10 分钟内有效。发件人是「crasimple团队」，没看到请翻一下垃圾箱。','A code was sent to '+email+', valid for 10 minutes. The sender is “crasimple团队” — check your spam folder if you do not see it.');
+    $('title').textContent=L('确认邮箱','Verify your email');show('step-verify');
+  }).catch(function(e){busy($('registerBtn'),false,L('注册并继续','Sign up and continue'));$('err').textContent=errMsg(e);});
 };
 var codeInputs=[].slice.call(document.querySelectorAll('#codeboxes input'));
 codeInputs.forEach(function(inp,idx){
@@ -251,8 +252,8 @@ codeInputs.forEach(function(inp,idx){
 });
 $('verifyBtn').onclick=function(){
   var code=[].map.call(document.querySelectorAll('#codeboxes input'),function(i){return i.value}).join('');
-  if(!/^\d{6}$/.test(code))return $('errVerify').textContent='请填写 6 位验证码。';
-  $('errVerify').textContent='';busy($('verifyBtn'),true,'正在确认…');
+  if(!/^\d{6}$/.test(code))return $('errVerify').textContent=L('请填写 6 位验证码。','Please enter the 6-digit code.');
+  $('errVerify').textContent='';busy($('verifyBtn'),true,L('正在确认…','Verifying…'));
   api('/auth/v1/verify',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail,token:code})})
   .then(function(j){
     saveSession(j);
@@ -261,26 +262,26 @@ $('verifyBtn').onclick=function(){
     var pw=pendingPassword;pendingPassword='';
     if(!pw)return null;
     return api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pw,data:{nickname:pendingName}})})
-      .catch(function(){alert('邮箱已确认，但密码没更新成功。预约可以继续，先不要退出登录，并把这个情况告诉我们处理。');});
+      .catch(function(){alert(L('邮箱已确认，但密码没更新成功。预约可以继续，先不要退出登录，并把这个情况告诉我们处理。','Your email is verified, but your password was not updated. You can continue booking — please stay signed in and let us know.'));});
   })
-  .then(function(){busy($('verifyBtn'),false,'确认验证码');return afterAuth();})
-  .catch(function(e){busy($('verifyBtn'),false,'确认验证码');$('errVerify').textContent=errMsg(e);});
+  .then(function(){busy($('verifyBtn'),false,L('确认验证码','Verify code'));return afterAuth();})
+  .catch(function(e){busy($('verifyBtn'),false,L('确认验证码','Verify code'));$('errVerify').textContent=errMsg(e);});
 };
 $('resend').onclick=function(ev){
   ev.preventDefault();$('errVerify').textContent='';
   api('/auth/v1/resend',{method:'POST',body:JSON.stringify({type:'signup',email:pendingEmail})})
-  .then(function(){$('verifyNote').textContent='新的验证码已发到 '+pendingEmail+'，10 分钟内有效。';})
+  .then(function(){$('verifyNote').textContent=L('新的验证码已发到 '+pendingEmail+'，10 分钟内有效。','A new code was sent to '+pendingEmail+', valid for 10 minutes.');})
   .catch(function(e){$('errVerify').textContent=errMsg(e);});
 };
-$('toLogin').onclick=function(ev){ev.preventDefault();$('title').textContent='登录';show('step-login');};
-$('toRegister').onclick=function(ev){ev.preventDefault();$('title').textContent='立即预约';show('step-register');};
+$('toLogin').onclick=function(ev){ev.preventDefault();$('title').textContent=L('登录','Sign in');show('step-login');};
+$('toRegister').onclick=function(ev){ev.preventDefault();$('title').textContent=L('立即预约','Book now');show('step-register');};
 $('loginBtn').onclick=function(){
   var email=$('loginEmail').value.trim(),pw=$('loginPassword').value;
-  if(!email||!pw)return $('errLogin').textContent='请填写邮箱和密码。';
-  $('errLogin').textContent='';busy($('loginBtn'),true,'正在登录…');
+  if(!email||!pw)return $('errLogin').textContent=L('请填写邮箱和密码。','Please enter your email and password.');
+  $('errLogin').textContent='';busy($('loginBtn'),true,L('正在登录…','Signing in…'));
   api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email,password:pw})})
-  .then(function(j){busy($('loginBtn'),false,'登录并继续');saveSession(j);return afterAuth();})
-  .catch(function(e){busy($('loginBtn'),false,'登录并继续');$('errLogin').textContent=errMsg(e);});
+  .then(function(j){busy($('loginBtn'),false,L('登录并继续','Sign in and continue'));saveSession(j);return afterAuth();})
+  .catch(function(e){busy($('loginBtn'),false,L('登录并继续','Sign in and continue'));$('errLogin').textContent=errMsg(e);});
 };
 document.querySelectorAll('.model').forEach(function(m){m.onclick=function(){m.classList.toggle('sel')}});
 function fillTicket(){
@@ -290,13 +291,13 @@ function fillTicket(){
 }
 $('bookBtn').onclick=function(){
   var picked=[].map.call(document.querySelectorAll('.model.sel'),function(m){return m.dataset.model});
-  if(!picked.length){alert('至少选择一款模型。');return}
-  busy($('bookBtn'),true,'正在预约…');
+  if(!picked.length){alert(L('至少选择一款模型。','Please choose at least one model.'));return}
+  busy($('bookBtn'),true,L('正在预约…','Booking…'));
   var no='CS-'+Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
   api('/rest/v1/crasimple_bookings',{method:'POST',headers:{'Prefer':'return=representation'},
     body:JSON.stringify({no:no,user_id:session.user.id,email:session.user.email,models:picked})})
-  .then(function(rows){busy($('bookBtn'),false,'确认预约');booking=rows[0];fillTicket();renderCheckin();hideHead();show('step-done');})
-  .catch(function(e){busy($('bookBtn'),false,'确认预约');
+  .then(function(rows){busy($('bookBtn'),false,L('确认预约','Confirm booking'));booking=rows[0];fillTicket();renderCheckin();hideHead();show('step-done');})
+  .catch(function(e){busy($('bookBtn'),false,L('确认预约','Confirm booking'));
     if(/duplicate|unique/i.test((e&&e.message)||''))afterAuth();else alert(errMsg(e));});
 };
 function todayStr(){return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Shanghai'})}
@@ -305,10 +306,10 @@ function renderCheckin(){
   $('c-num').textContent=total.toLocaleString();
   var box=$('c-days');box.innerHTML='';
   for(var i=0;i<7;i++){var d=document.createElement('div');d.className='cday'+(i<days.length?' on':'');box.appendChild(d)}
-  $('c-claimed').textContent='已领取 '+Math.min(days.length,7)+' 天';
+  $('c-claimed').textContent=L('已领取 '+Math.min(days.length,7)+' 天',Math.min(days.length,7)+' days claimed');
   var claimed=days.indexOf(todayStr())>-1,full=days.length>=7;
   $('claimBtn').disabled=claimed||full;
-  $('claimBtn').textContent=full?'✓ 已领满 700 额度':(claimed?'✓ 今日已领取':'领取今日 100 额度');
+  $('claimBtn').textContent=full?L('✓ 已领满 700 额度','✓ All 700 credits claimed'):(claimed?L('✓ 今日已领取','✓ Claimed today'):L('领取今日 100 额度',"Claim today's 100 credits"));
   tickCount();
 }
 function tickCount(){
@@ -316,11 +317,11 @@ function tickCount(){
   var now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
   var diff=Math.max(0,next-now),h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),sec=Math.floor(diff%60000/1000);
   function pad(n){return (n<10?'0':'')+n}
-  $('c-count').innerHTML=(days.length<7&&days.indexOf(todayStr())>-1)?'下次领取 <b>'+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
+  $('c-count').innerHTML=(days.length<7&&days.indexOf(todayStr())>-1)?L('下次领取 <b>','Next claim in <b>')+pad(h)+':'+pad(m)+':'+pad(sec)+'</b>':'';
 }
 setInterval(tickCount,1000);
 $('claimBtn').onclick=function(){
-  busy($('claimBtn'),true,'正在领取…');
+  busy($('claimBtn'),true,L('正在领取…','Claiming…'));
   api('/rest/v1/rpc/crasimple_claim_checkin',{method:'POST',body:'{}'})
   .then(function(rows){if(rows&&rows[0]){booking.quota=rows[0].quota;booking.checkin_days=rows[0].checkin_days;}renderCheckin();})
   .catch(function(e){renderCheckin();alert(errMsg(e));});
