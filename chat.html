@@ -1,73 +1,104 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>crasimple Intelligence — Glim</title><link rel="icon" type="image/png" href="assets/avatar-round.png?v=2">
 <style>
-:root{--bg:#faf9f5;--ink:#111;--muted:#6b6b66;--line:rgba(0,0,0,.09);--card:#fff;--bubble:#111;--bubble-ink:#fff;--glass:rgba(250,249,245,.6)}
-@media(prefers-color-scheme:dark){:root{--bg:#0a0a09;--ink:#f5f4f0;--muted:#a3a29c;--line:rgba(255,255,255,.12);--card:#171716;--bubble:#f5f4f0;--bubble-ink:#111;--glass:rgba(10,10,9,.6)}}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}::selection{background:transparent}
-html,body{margin:0;height:100%;touch-action:pan-y;overscroll-behavior-x:none}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
-nav{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;z-index:60}
-nav::before{content:"";position:absolute;inset:0;height:172px;background:linear-gradient(var(--glass),transparent);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);mask-image:linear-gradient(#000 40%,transparent);-webkit-mask-image:linear-gradient(#000 40%,transparent);pointer-events:none;z-index:-1}
-nav>*{position:relative;z-index:61}
-.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-size:17px;flex:none}
-.logo{font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink);margin-right:auto;-webkit-touch-callout:none;user-select:none}
-.pill{height:40px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:transparent;cursor:pointer}
-#drawer{position:fixed;left:0;top:0;bottom:0;width:min(320px,85vw);background:var(--bg);border-right:1px solid var(--line);z-index:200;transform:translateX(-105%);transition:transform .38s cubic-bezier(.22,1,.36,1);padding:84px 16px 20px;overflow:auto;overscroll-behavior:contain}
+:root{--bg:#faf9f5;--ink:#141412;--muted:#73726c;--faint:#a8a7a0;--line:rgba(20,20,18,.09);--card:#fff;--soft:rgba(20,20,18,.05);--bubble:#141412;--bubble-ink:#faf9f5;--glass:rgba(250,249,245,.62);--shadow:0 1px 2px rgba(20,20,18,.04),0 16px 48px rgba(20,20,18,.08);--r:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0b;--ink:#f2f1ec;--muted:#a3a29b;--faint:#6e6d67;--line:rgba(242,241,236,.11);--card:#171716;--soft:rgba(242,241,236,.07);--bubble:#f2f1ec;--bubble-ink:#141412;--glass:rgba(12,12,11,.62);--shadow:0 1px 2px rgba(0,0,0,.3),0 16px 48px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+::selection{background:rgba(127,127,120,.25)}
+html,body{margin:0;height:100dvh;touch-action:pan-y;overscroll-behavior-x:none}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:not(:disabled):active{transform:scale(.96)}
+button{transition:transform .15s ease-out,opacity .15s ease-out,background-color .15s ease-out}
+@media(hover:hover){.icon-btn:hover,.pill:hover,.chip:hover{background:var(--soft)}}
+nav{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;gap:8px;padding:0 16px;z-index:60}
+nav::before{content:"";position:absolute;inset:0;height:172px;background:linear-gradient(var(--glass),transparent);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);mask-image:linear-gradient(#000 38%,transparent);-webkit-mask-image:linear-gradient(#000 38%,transparent);pointer-events:none;z-index:-1}
+nav>*{position:relative;z-index:61;flex:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.logo{font-weight:800;letter-spacing:-.025em;font-size:16px;text-decoration:none;color:var(--ink);margin-inline-end:auto;-webkit-touch-callout:none;user-select:none;white-space:nowrap}
+.pill{height:40px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+#scrim{position:fixed;inset:0;background:rgba(10,10,9,.28);opacity:0;pointer-events:none;transition:opacity .3s ease-out;z-index:190}
+#scrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);z-index:200;transform:translateX(-104%);transition:transform .42s cubic-bezier(.2,0,0,1);padding:76px 14px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;background:var(--glass);backdrop-filter:blur(28px) saturate(1.5);-webkit-backdrop-filter:blur(28px) saturate(1.5);border-inline-end:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 #drawer.open{transform:none}
-#newChat{width:100%;height:48px;border:0;border-radius:999px;background:var(--bubble);color:var(--bubble-ink);font-weight:700;font-size:15px;cursor:pointer;margin-bottom:16px}
-.hist-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:16px}
-.hist-row:hover{background:rgba(127,127,127,.1)}
-.hist-row span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
-.hist-row button{border:0;background:transparent;color:var(--muted);cursor:pointer}
-main{flex:1;overflow-y:auto;padding:96px 20px 24px}
-.wrap{max-width:820px;margin:0 auto}
-#empty{text-align:center;padding:8vh 0 32px}
-#empty h1{font-size:clamp(32px,7vw,52px);letter-spacing:-.03em;line-height:1.15;margin:0 0 14px}
-#empty p{color:var(--muted);margin:0 0 28px}
-.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px 16px;cursor:pointer;font-size:14px}
-.msg{margin:22px 0;line-height:1.75;font-size:16px;white-space:pre-wrap;word-break:break-word}
+#newChat{width:100%;height:46px;border-radius:999px;background:var(--bubble);color:var(--bubble-ink);font-weight:650;font-size:15px;margin-bottom:20px}
+.drawer-label{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);padding:0 10px;margin-bottom:8px}
+.hist-row{display:flex;align-items:center;gap:4px;padding:9px 10px;border-radius:14px;min-height:42px}
+@media(hover:hover){.hist-row:hover{background:var(--soft)}}
+.hist-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;line-height:1.4}
+.hist-row button{width:28px;height:28px;border-radius:50%;color:var(--faint);flex:none;font-size:13px}
+main{flex:1;overflow-y:auto;scroll-padding-block-start:80px;padding:88px 20px 32px;-webkit-overflow-scrolling:touch}
+.wrap{max-width:760px;margin:0 auto}
+#empty{text-align:center;padding:10vh 0 36px;animation:rise .5s cubic-bezier(.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#empty h1{font-size:clamp(34px,7.5vw,54px);font-weight:750;letter-spacing:-.035em;line-height:1.12;margin:0 0 16px;text-wrap:balance}
+#empty p{color:var(--muted);font-size:16px;line-height:1.6;margin:0 0 32px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;font-size:14px;line-height:1.35;box-shadow:0 1px 2px rgba(20,20,18,.03)}
+.msg{margin:28px 0;font-size:16px;line-height:1.72;animation:rise .35s cubic-bezier(.2,0,0,1) both}
+.msg .b{white-space:pre-wrap;overflow-wrap:break-word;text-wrap:pretty}
 .msg.user{display:flex;justify-content:flex-end}
-.msg.user .b{background:var(--bubble);color:var(--bubble-ink);border-radius:24px 24px 6px 24px;padding:12px 18px;max-width:82%}
-.msg.ai .who{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:6px}
-.copy{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;padding:4px 0}
-footer{flex:none;padding:12px 20px calc(16px + env(safe-area-inset-bottom))}
-.composer{max-width:820px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:10px 10px 10px 20px;box-shadow:0 12px 40px rgba(0,0,0,.07)}
-textarea{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;resize:none;max-height:160px;padding:8px 0}
-#send{width:42px;height:42px;border-radius:50%;border:0;background:var(--bubble);color:var(--bubble-ink);font-size:19px;cursor:pointer;flex:none}
-#send:disabled{opacity:.35}
-.note{text-align:center;color:var(--muted);font-size:12px;margin-top:10px}
-#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+.msg.user .b{background:var(--soft);border-radius:22px 22px 8px 22px;padding:11px 17px;max-width:80%}
+.msg.ai .who{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.msg.ai .who b{font-size:13px;font-weight:700;letter-spacing:.01em}
+.think{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-inline-start:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--faint);animation:pulse 1.2s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.copy{color:var(--faint);font-size:12.5px;padding:6px 8px;margin:6px 0 0 -8px;border-radius:8px}
+footer{flex:none;padding:10px 16px calc(14px + env(safe-area-inset-bottom));position:relative;z-index:50}
+footer::before{content:"";position:absolute;inset:-56px 0 0;background:linear-gradient(transparent,var(--bg) 62%);pointer-events:none;z-index:-1}
+.composer{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:8px 8px 8px 20px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.5)}
+textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:none;max-height:152px;padding:9px 0}
+textarea::placeholder{color:var(--faint)}
+#send{width:40px;height:40px;border-radius:50%;background:var(--bubble);color:var(--bubble-ink);font-size:18px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+#send:disabled{opacity:.28;cursor:default}
+.note{text-align:center;color:var(--faint);font-size:12px;line-height:1.5;margin-top:10px}
+#gate{min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+#gate h1{font-size:32px;letter-spacing:-.03em;margin:0 0 12px}
+#gate p{color:var(--muted);line-height:1.7}
+#gate a{color:var(--ink);font-weight:600}
+@media(max-width:560px){.logo{font-size:15px}#modelBtn{display:none}.pill{padding:0 13px}main{padding-inline:18px}.msg.user .b{max-width:86%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:opacity .15s ease-out!important}}
 </style></head><body>
-<nav><button class="icon-btn" id="histBtn" aria-label="历史">☰</button><a class="logo" href="index.html">crasimple Intelligence</a><span class="pill" id="modelBtn">Glim</span><button class="icon-btn" id="langBtn">EN</button><a class="pill" href="index.html" id="backBtn">返回官网</a></nav>
-<aside id="drawer"><button id="newChat">＋ 新对话</button><div id="histList"></div></aside>
+<nav><button class="icon-btn" id="histBtn" aria-label="历史对话">☰</button><a class="logo" href="index.html">crasimple Intelligence</a><span class="pill" id="modelBtn">Glim</span><button class="icon-btn" id="langBtn" aria-label="Language">EN</button><a class="pill" href="index.html" id="backBtn">返回官网</a></nav>
+<div id="scrim"></div>
+<aside id="drawer"><button id="newChat">＋ 新对话</button><div class="drawer-label" id="histLabel">历史对话</div><div id="histList"></div></aside>
 <main id="main"><div class="wrap"><section id="empty"><h1 id="h1">把音乐，讲到你懂为止。</h1><p id="sub">问我乐理，或者练耳。</p><div class="chips" id="chips"></div></section><div id="msgs"></div></div></main>
 <footer><div class="composer"><textarea id="input" rows="1" placeholder="问一个音乐问题…"></textarea><button id="send" aria-label="发送">↑</button></div><div class="note" id="note">Glim 内测版 · 仅内测账号可用</div></footer>
 <script>
 var $=function(id){return document.getElementById(id)};
 var en=function(){return localStorage.getItem('crasimple_lang')==='en'};
-var T={zh:{back:'返回官网',h1:'把音乐，讲到你懂为止。',sub:'问我乐理，或者练耳。',ph:'问一个音乐问题…',note:'Glim 内测版 · 仅内测账号可用',newChat:'＋ 新对话',copy:'复制',thinking:'Glim 正在思考…',chips:['C 大调的属七和弦是什么？','什么是转调？','五线谱怎么认？','大三度和小三度怎么听？']},
-en:{back:'Back to site',h1:'Music, explained until it clicks.',sub:'Ask me about theory or ear training.',ph:'Ask a music question…',note:'Glim beta · Beta accounts only',newChat:'＋ New chat',copy:'Copy',thinking:'Glim is thinking…',chips:['What is the dominant seventh chord in C major?','What is modulation?','How do I read the staff?','How do I hear major vs minor thirds?']}};
-function applyLang(){var t=en()?T.en:T.zh;$('backBtn').textContent=t.back;$('h1').textContent=t.h1;$('sub').textContent=t.sub;$('input').placeholder=t.ph;$('note').textContent=t.note;$('newChat').textContent=t.newChat;$('langBtn').textContent=en()?'CN':'EN';var c=$('chips');c.innerHTML='';t.chips.forEach(function(q){var b=document.createElement('button');b.className='chip';b.textContent=q;b.onclick=function(){$('input').value=q;send()};c.appendChild(b)})}
+var T={zh:{back:'返回官网',h1:'把音乐，讲到你懂为止。',sub:'问我乐理，或者练耳。',ph:'问一个音乐问题…',note:'Glim 内测版 · 仅内测账号可用',newChat:'＋ 新对话',hist:'历史对话',copy:'复制',copied:'已复制',thinking:function(s){return '已思考 '+s+' 秒'},thought:function(s){return '思考了 '+s+' 秒'},err:'出错了，请稍后再试。',net:'网络出错了，请稍后再试。',chips:['C 大调的属七和弦是什么？','什么是转调？','五线谱怎么认？','大三度和小三度怎么听？']},
+en:{back:'Back to site',h1:'Music, explained until it clicks.',sub:'Ask me about theory or ear training.',ph:'Ask a music question…',note:'Glim beta · Beta accounts only',newChat:'＋ New chat',hist:'History',copy:'Copy',copied:'Copied',thinking:function(s){return 'Thinking · '+s+'s'},thought:function(s){return 'Thought for '+s+'s'},err:'Something went wrong. Please try again.',net:'Network error. Please try again.',chips:['What is the dominant seventh chord in C major?','What is modulation?','How do I read the staff?','How do I hear major vs minor thirds?']}};
+function t(){return en()?T.en:T.zh}
+function applyLang(){var x=t();$('backBtn').textContent=x.back;$('h1').textContent=x.h1;$('sub').textContent=x.sub;$('input').placeholder=x.ph;$('note').textContent=x.note;$('newChat').textContent=x.newChat;$('histLabel').textContent=x.hist;$('langBtn').textContent=en()?'CN':'EN';document.documentElement.lang=en()?'en':'zh-CN';var c=$('chips');c.innerHTML='';x.chips.forEach(function(q){var b=document.createElement('button');b.className='chip';b.textContent=q;b.onclick=function(){$('input').value=q;send()};c.appendChild(b)})}
 $('langBtn').onclick=function(){localStorage.setItem('crasimple_lang',en()?'zh':'en');applyLang()};
-try{var s=JSON.parse(localStorage.getItem('crasimple_session')||'null');var email=(s&&(s.user&&s.user.email||s.email)||'').toLowerCase();if(email!=='1403887244@qq.com'){document.body.innerHTML='<div id="gate"><div><h1>'+(en()?'Glim is in closed beta':'Glim 正在内测')+'</h1><p>'+(en()?'Beta users only':'仅限内测用户')+'</p><p><a href="booking.html" style="color:inherit">'+(en()?'Book now':'去预约')+'</a> · <a href="index.html" style="color:inherit">'+(en()?'Back to site':'返回官网')+'</a></p></div></div>';throw 0}}catch(e){if(e!==0){}}
+try{var s=JSON.parse(localStorage.getItem('crasimple_session')||'null');var email=(s&&(s.user&&s.user.email||s.email)||'').toLowerCase();if(email!=='1403887244@qq.com'){document.body.innerHTML='<div id="gate"><div><h1>'+(en()?'Glim is in closed beta':'Glim 正在内测')+'</h1><p>'+(en()?'Beta users only':'仅限内测用户')+'</p><p><a href="booking.html">'+(en()?'Book now':'去预约')+'</a> · <a href="index.html">'+(en()?'Back to site':'返回官网')+'</a></p></div></div>';throw 0}}catch(e){if(e!==0){}}
 var history=[],busy=false;
 function hist(){try{return JSON.parse(localStorage.getItem('crasimple_chats')||'[]')}catch(e){return[]}}
-function renderHist(){var list=$('histList');list.innerHTML='';hist().forEach(function(c,i){var row=document.createElement('div');row.className='hist-row';var sp=document.createElement('span');sp.textContent=c.title;var d=document.createElement('button');d.textContent='✕';d.onclick=function(){var h=hist();h.splice(i,1);localStorage.setItem('crasimple_chats',JSON.stringify(h));renderHist()};row.appendChild(sp);row.appendChild(d);list.appendChild(row)})}
-$('histBtn').onclick=function(){renderHist();$('drawer').classList.toggle('open')};
-$('newChat').onclick=function(){history=[];$('msgs').innerHTML='';$('empty').style.display='';$('drawer').classList.remove('open')};
-function addMsg(role,text){$('empty').style.display='none';var d=document.createElement('div');d.className='msg '+role;if(role==='ai'){d.innerHTML='<div class="who">Glim</div><div class="b"></div>';d.querySelector('.b').textContent=text;var cp=document.createElement('button');cp.className='copy';cp.textContent=en()?T.en.copy:T.zh.copy;cp.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(d.querySelector('.b').textContent)};d.appendChild(cp)}else{d.innerHTML='<div class="b"></div>';d.querySelector('.b').textContent=text}$('msgs').appendChild(d);$('main').scrollTop=$('main').scrollHeight;return d}
+function renderHist(){var list=$('histList');list.innerHTML='';hist().forEach(function(c,i){var row=document.createElement('div');row.className='hist-row';var sp=document.createElement('span');sp.textContent=c.title;var d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','删除');d.onclick=function(){var h=hist();h.splice(i,1);localStorage.setItem('crasimple_chats',JSON.stringify(h));renderHist()};row.appendChild(sp);row.appendChild(d);list.appendChild(row)})}
+function setDrawer(open){$('drawer').classList.toggle('open',open);$('scrim').classList.toggle('open',open)}
+$('histBtn').onclick=function(){renderHist();setDrawer(!$('drawer').classList.contains('open'))};
+$('scrim').onclick=function(){setDrawer(false)};
+$('newChat').onclick=function(){if(busy)return;history=[];$('msgs').innerHTML='';$('empty').style.display='';setDrawer(false);$('input').focus()};
+function scrollEnd(){$('main').scrollTop=$('main').scrollHeight}
+function addMsg(role,text){$('empty').style.display='none';var d=document.createElement('div');d.className='msg '+role;if(role==='ai'){d.innerHTML='<div class="who"><b>Glim</b><span class="think"></span></div><div class="b"></div>';d.querySelector('.b').textContent=text;var cp=document.createElement('button');cp.className='copy';cp.textContent=t().copy;cp.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(d.querySelector('.b').textContent);cp.textContent=t().copied;setTimeout(function(){cp.textContent=t().copy},1600)};d.appendChild(cp)}else{d.innerHTML='<div class="b"></div>';d.querySelector('.b').textContent=text}$('msgs').appendChild(d);scrollEnd();return d}
+function stream(el,text,done){var i=0;el.textContent='';var step=Math.max(1,Math.round(text.length/90));var timer=setInterval(function(){i=Math.min(text.length,i+step);el.textContent=text.slice(0,i);scrollEnd();if(i>=text.length){clearInterval(timer);done&&done()}},16)}
 function token(){try{var s=JSON.parse(localStorage.getItem('crasimple_session')||'null');return s&&s.access_token}catch(e){return null}}
 function refresh(){try{var ss=JSON.parse(localStorage.getItem('crasimple_session')||'null');if(ss&&ss.refresh_token&&(!ss.expires_at||ss.expires_at*1000<Date.now()+60000)){return fetch('https://mgskwlgbybhsvgealkak.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':'sb_publishable_jzJ82URadaq8QCjqol_HXg_OrAAliul','Content-Type':'application/json'},body:JSON.stringify({refresh_token:ss.refresh_token})}).then(function(r){return r.json()}).then(function(j){if(j&&j.access_token)localStorage.setItem('crasimple_session',JSON.stringify(j))}).catch(function(){})}}catch(e){}return Promise.resolve()}
-function send(){if(busy)return;var t=$('input').value.trim();if(!t)return;$('input').value='';$('input').style.height='auto';addMsg('user',t);var ai=addMsg('ai',en()?T.en.thinking:T.zh.thinking);busy=true;$('send').disabled=true;history.push({role:'user',content:t});
-var h=hist();if(!h.length||h[0].title!==t){h.unshift({title:t});localStorage.setItem('crasimple_chats',JSON.stringify(h.slice(0,50)))}
-refresh().then(function(){return fetch('https://gemirose--crasimple-glim-preview-web.us-east.modal.run/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token()||'')},body:JSON.stringify({messages:history})})})
-.then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
-.then(function(x){var a=(x.ok&&x.j.answer)?x.j.answer:(x.j.error||'出错了，请稍后再试。');ai.querySelector('.b').textContent=a;if(x.ok)history.push({role:'assistant',content:a})})
-.catch(function(){ai.querySelector('.b').textContent='网络出错了，请稍后再试。'})
-.then(function(){busy=false;$('send').disabled=false;$('main').scrollTop=$('main').scrollHeight})}
+function ask(){return refresh().then(function(){return fetch('https://gemirose--crasimple-glim-preview-web.us-east.modal.run/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token()||'')},body:JSON.stringify({messages:history})})}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})}
+function send(){if(busy)return;var q=$('input').value.trim();if(!q)return;$('input').value='';$('input').style.height='auto';addMsg('user',q);history.push({role:'user',content:q});
+var h=hist();if(!h.length||h[0].title!==q){h.unshift({title:q});localStorage.setItem('crasimple_chats',JSON.stringify(h.slice(0,50)))}
+var ai=addMsg('ai','');var body=ai.querySelector('.b'),think=ai.querySelector('.think');body.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+busy=true;$('send').disabled=true;var start=Date.now();think.textContent=t().thinking(0);
+var tick=setInterval(function(){think.textContent=t().thinking(Math.floor((Date.now()-start)/1000))},500);
+ask().catch(function(){return ask()}).then(function(x){clearInterval(tick);var secs=Math.max(1,Math.round((Date.now()-start)/1000));think.textContent=t().thought(secs);var a=(x&&x.ok&&x.j.answer)?x.j.answer:((x&&x.j&&x.j.error)||t().err);if(x&&x.ok)history.push({role:'assistant',content:a});stream(body,a,function(){busy=false;$('send').disabled=false;scrollEnd()})})
+.catch(function(){clearInterval(tick);var secs=Math.max(1,Math.round((Date.now()-start)/1000));think.textContent=t().thought(secs);body.textContent=t().net;busy=false;$('send').disabled=false;scrollEnd()})}
 $('send').onclick=send;
 $('input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-$('input').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,160)+'px'});
+$('input').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,152)+'px'});
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('dblclick',function(e){e.preventDefault()});
 applyLang();
 </script></body></html>
