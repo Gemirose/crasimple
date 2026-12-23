@@ -106,7 +106,7 @@ function addAI(t){
 }
 function send(){
   var t=input.value.trim();if(!t)return;
-  input.value="";addUser(t);addAI(reply(t));
+  input.value="";addUser(t);addAI("Glim 正在思考…");window.__crasimpleChat(t,function(a){var bs=document.querySelectorAll(".b");if(bs.length)bs[bs.length-1].textContent=a;});
 }
 document.getElementById("send").onclick=send;
 input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
@@ -162,5 +162,18 @@ var msgs=document.getElementById('msgs');
 if(msgs){new MutationObserver(function(){msgs.querySelectorAll('.msg,.message').forEach(function(m){if(m.dataset.actions)return;m.dataset.actions=1;var a=document.createElement('div');a.className='msg-actions';a.innerHTML='<button>复制</button>';a.querySelector('button').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(m.innerText)};m.appendChild(a)});msgs.scrollTop=msgs.scrollHeight}).observe(msgs,{childList:true,subtree:true})}
 })();
 </script>
-<style>#histBtn{border:0!important;background:transparent!important;font-size:20px;width:40px;height:40px}#drawer{background:rgba(250,249,245,.92);backdrop-filter:blur(24px) saturate(1.4);border-right:1px solid rgba(0,0,0,.06);box-shadow:none;padding:72px 14px 20px}#newChat{border:0!important;background:#111!important;color:#fff!important;border-radius:999px!important;padding:13px!important}@media(prefers-color-scheme:dark){#drawer{background:rgba(16,16,15,.92);border-color:rgba(255,255,255,.08)}#newChat{background:#fff!important;color:#111!important}}</style><style>nav{height:64px!important;background:transparent!important}nav::before{height:120px!important}#main{padding-top:84px!important}#histBtn{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:61}#drawer{z-index:300}</style><style>*{-webkit-tap-highlight-color:transparent!important}::selection{background:transparent}</style></body>
+<style>#histBtn{border:0!important;background:transparent!important;font-size:20px;width:40px;height:40px}#drawer{background:rgba(250,249,245,.92);backdrop-filter:blur(24px) saturate(1.4);border-right:1px solid rgba(0,0,0,.06);box-shadow:none;padding:72px 14px 20px}#newChat{border:0!important;background:#111!important;color:#fff!important;border-radius:999px!important;padding:13px!important}@media(prefers-color-scheme:dark){#drawer{background:rgba(16,16,15,.92);border-color:rgba(255,255,255,.08)}#newChat{background:#fff!important;color:#111!important}}</style><style>nav{height:64px!important;background:transparent!important}nav::before{height:120px!important}#main{padding-top:84px!important}#histBtn{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:61}#drawer{z-index:300}</style><style>*{-webkit-tap-highlight-color:transparent!important}::selection{background:transparent}</style><script>(function(){
+var API='https://gemirose--crasimple-glim-preview-web.us-east.modal.run/chat';
+var history=[];
+function token(){try{var s=JSON.parse(localStorage.getItem('crasimple_session')||'null');return s&&s.access_token}catch(e){return null}}
+window.__crasimpleChat=function(text,onDone){
+ history.push({role:'user',content:text});
+ fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+(token()||'')},body:JSON.stringify({messages:history})})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+ .then(function(x){if(x.ok&&x.j.answer){history.push({role:'assistant',content:x.j.answer});onDone(x.j.answer)}else onDone(x.j.error||'出错了，请稍后再试。')})
+ .catch(function(){onDone('网络出错了，请稍后再试。')});
+};
+})();
+</script>
+</body>
 </html>
