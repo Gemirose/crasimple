@@ -76,16 +76,7 @@ html,body{touch-action:pan-y;overscroll-behavior:none}
 <script>
 var models=["Glim · 基础","Halo · 进阶","Cusp · 旗舰"],mi=0;
 document.getElementById("modelBtn").onclick=function(){mi=(mi+1)%3;this.textContent=models[mi]};
-var answers={
-"属七":"C 大调的属七和弦是 G7，由 G、B、D、F 四个音组成。它是属和弦 G 大三和弦再叠加一个小七度 F，天生带着想回主和弦 C 的倾向，所以听起来紧张、没解决。",
-"三度":"大三度是 4 个半音，比如 C 到 E，听起来明亮；小三度是 3 个半音，比如 C 到 E♭，听起来暗一点。练耳时先记住大三度像门铃的叮咚，小三度像叹气。",
-"转调":"转调就是乐曲中途换了调性中心。比如从 C 大调转到 G 大调，相当于把家的地址搬了，旋律的落点和和弦的功能都跟着变。",
-"五线谱":"五线谱从下往上五条线是 E、G、B、D、F，线间四个空是 F、A、C、E。先记住线间拼成 FACE，再认线上的音，认谱就快了。"
-};
-function reply(q){
-  for(var k in answers) if(q.indexOf(k)>-1) return answers[k];
-  return "这是模拟回复。等模型接入后，这里会给出真正的讲解：先给结论，再一步步推导，让你听懂为止。";
-}
+function reply(q){return "Glim 正在思考…"}
 var msgs=document.getElementById("msgs"),input=document.getElementById("input"),main=document.getElementById("main");
 function addUser(t){
   document.getElementById("empty").style.display="none";
@@ -144,7 +135,7 @@ if(typeof reply==='function'){
     if(s.indexOf('third')>-1||s.indexOf('三度')>-1)return "A major third is 4 semitones, like C to E, and sounds bright. A minor third is 3 semitones, like C to E-flat, and sounds darker. For ear training, hear the major third as a doorbell and the minor third as a sigh.";
     if(s.indexOf('modulation')>-1||s.indexOf('转调')>-1)return "Modulation is when a piece changes its tonal center midway. Moving from C major to G major is like moving house: where the melody lands and how the chords function all change with it.";
     if(s.indexOf('staff')>-1||s.indexOf('五线谱')>-1)return "The five lines of the staff, bottom to top, are E, G, B, D and F. The four spaces are F, A, C and E. Remember the spaces spell FACE first, then learn the lines, and reading gets much faster.";
-    return "This is a simulated reply. Once the model is connected, you will get a real explanation here: the answer first, then a step-by-step walkthrough until it clicks.";
+    return "Glim is thinking…";
   };
 }
 apply();
